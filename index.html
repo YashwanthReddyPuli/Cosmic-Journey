@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Journey | A GSAP-Powered Website</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* ---
+        Setup and Core Styles
+        --- */
+        :root {
+            --glow-color: hsl(186 100% 69%);
+            --glow-spread-color: hsl(185 100% 60% / 0.7);
+            --enhanced-glow-color: hsl(186 100% 80%);
+            --primary-text: #E0F7FA;
+            --secondary-text: #B2EBF2;
+            --background-dark: #00050a;
+            --accent-color: #FFD700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: var(--primary-text);
+            background-color: var(--background-dark);
+            overflow-x: hidden;
+        }
+
+        /* ---
+        Universal Elements & Animations
+        --- */
+        .starfield {
+            background: var(--background-dark) url('https://www.transparenttextures.com/patterns/stardust.png');
+            background-attachment: fixed;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        @keyframes slow-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1, 1); opacity: 1; }
+            50% { transform: translateX(-52%) scale(1.1, 1.05); opacity: 0.8; }
+            100% { transform: translateX(-48%) scale(0.95, 0.9); opacity: 1; }
+        }
+
+        /* ---
+        Header & Navigation
+        --- */
+        .main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: background-color 0.5s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .main-header.scrolled {
+             background-color: rgba(0, 5, 10, 0.8);
+             backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-text);
+            text-decoration: none;
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        .main-nav a {
+            color: var(--secondary-text);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 1.1em;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .main-nav a:hover {
+            color: var(--enhanced-glow-color);
+            text-shadow: 0 0 15px var(--glow-spread-color);
+        }
+
+        /* ---
+        Content & Title Styling
+        --- */
+        .content-box {
+            background: rgba(0, 10, 20, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(178, 235, 242, 0.3);
+            max-width: 600px;
+            box-shadow: 0 0 30px rgba(0, 188, 212, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color), 0 0 40px var(--glow-spread-color);
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* ---
+        Section-Specific Elements
+        --- */
+        
+        /* Section 1: Launch */
+        #launch {
+            height: 200vh; /* Taller to allow for scroll-based animation */
+        }
+        
+        .earth-gradient {
+            position: absolute;
+            bottom: -100vh;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(ellipse at 50% 150%, #4d9f0c 0%, #2a6e09 30%, #003366 60%, transparent 80%);
+        }
+
+        .rocket {
+            width: 100px;
+            height: 300px;
+            position: absolute;
+            bottom: 5vh;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+
+        .rocket-body {
+            width: 100%;
+            height: 90%;
+            background: linear-gradient(to right, #e0e0e0, #ffffff, #e0e0e0);
+            border-radius: 50% 50% 10% 10% / 80% 80% 20% 20%;
+            position: relative;
+            clip-path: polygon(20% 100%, 0 80%, 0 20%, 50% 0, 100% 20%, 100% 80%, 80% 100%);
+        }
+        .rocket-body::before { /* Window */
+            content: '';
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #87CEEB, #00BFFF);
+            border-radius: 50%;
+            border: 4px solid #424242;
+        }
+
+        .flame {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 150px;
+            background: linear-gradient(to bottom, #FFD700, #FFA500, #FF4500, transparent);
+            border-radius: 0 0 50% 50%;
+            filter: blur(5px);
+            animation: flicker 0.1s infinite;
+        }
+
+        /* Section 2: Orbit */
+        .celestial-body {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .planet-earth {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at 30% 30%, #a8d8f0, #0077be 50%, #005080 70%),
+                        url('https://i.imgur.com/J07vA2v.png');
+            background-size: cover;
+            background-blend-mode: screen;
+            box-shadow: inset 20px 0 50px rgba(0,0,0,0.7),
+                        0 0 100px 20px rgba(173, 216, 230, 0.3);
+            animation: slow-spin 120s linear infinite;
+            left: -500px; /* Start off-screen */
+        }
+
+        .moon {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #e0e0e0, #8c8c8c);
+            box-shadow: inset 5px 0 20px rgba(0,0,0,0.5);
+            animation: slow-spin 40s linear infinite reverse;
+            right: -200px; /* Start off-screen */
+            top: 20%;
+        }
+
+        /* Section 3: Mars */
+        .planet-mars {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle at 70% 30%, #ff8c69, #c1440e);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset -20px 0 50px rgba(50,0,0,0.7),
+                        0 0 80px 10px rgba(255, 69, 0, 0.2);
+            animation: slow-spin 150s linear infinite;
+        }
+        .planet-mars::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 20% 50%, rgba(0,0,0,0.2) 5%, transparent 15%),
+                              radial-gradient(circle at 80% 60%, rgba(0,0,0,0.2) 8%, transparent 20%),
+                              radial-gradient(circle at 50% 80%, rgba(0,0,0,0.15) 4%, transparent 12%);
+            border-radius: 50%;
+        }
+
+        /* Section 4: Asteroids */
+        .asteroid {
+            background: linear-gradient(135deg, #5a5a5a, #3a3a3a);
+            border-radius: 30% 70% 60% 40% / 40% 50% 50% 60%;
+            position: absolute;
+            box-shadow: inset 2px -3px 5px rgba(0,0,0,0.4);
+        }
+        .asteroid-1 { width: 40px; height: 50px; top: 20%; left: -10%; }
+        .asteroid-2 { width: 60px; height: 50px; top: 80%; left: -10%; }
+        .asteroid-3 { width: 80px; height: 90px; top: 10%; left: -10%; }
+        .asteroid-4 { width: 50px; height: 60px; top: 50%; right: -10%; }
+        .asteroid-5 { width: 70px; height: 60px; top: 30%; right: -10%; }
+
+        /* Section 5: Nebula */
+        .nebula-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            mix-blend-mode: screen;
+            opacity: 0;
+        }
+        .nebula-1 { background: radial-gradient(circle at 10% 20%, hsl(280, 100%, 50%, 0.5) 0%, transparent 40%); }
+        .nebula-2 { background: radial-gradient(circle at 80% 30%, hsl(190, 100%, 50%, 0.6) 0%, transparent 50%); }
+        .nebula-3 { background: radial-gradient(ellipse at 50% 80%, hsl(340, 100%, 60%, 0.4) 0%, transparent 45%); }
+
+        /* Footer */
+        .site-footer {
+            height: auto;
+            padding: 50px;
+            background: var(--background-dark);
+        }
+
+        /* ---
+        Responsive Design
+        --- */
+        @media (max-width: 768px) {
+            .main-header { flex-direction: column; padding: 15px; }
+            .logo { margin-bottom: 15px; }
+            .main-nav a { margin: 0 10px; }
+            .title { font-size: 2.5em; }
+            .subtitle { font-size: 1.2em; }
+            .content-box { padding: 25px; max-width: 90%; }
+            .planet-earth { width: 300px; height: 300px; }
+            .moon { width: 60px; height: 60px; }
+            .planet-mars { width: 250px; height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="starfield"></div>
+
+    <!-- Header with Navigation -->
+    <header class="main-header" id="main-header">
+        <a href="#launch" class="logo">COSMOS</a>
+        <nav class="main-nav">
+            <a href="#launch">Launch</a>
+            <a href="#orbit">Orbit</a>
+            <a href="#mars">Mars</a>
+            <a href="#asteroids">The Belt</a>
+            <a href="#nebula">Deep Space</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Section 1: Launch -->
+        <section id="launch">
+            <div class="earth-gradient"></div>
+            <div class="content-box" data-anim="fade-in">
+                <h1 class="title">THE JOURNEY BEGINS</h1>
+                <p class="subtitle">A GSAP-enhanced voyage into the cosmos. Scroll down to lift off and experience fluid, dynamic animations.</p>
+            </div>
+            <div class="rocket" id="rocket">
+                <div class="rocket-body"></div>
+                <div class="flame"></div>
+            </div>
+        </section>
+
+        <!-- Section 2: Earth from Orbit -->
+        <section id="orbit">
+            <div class="celestial-body planet-earth" data-anim="planet-earth"></div>
+            <div class="celestial-body moon" data-anim="moon"></div>
+            <div class="content-box" data-anim="fade-in">
+                <h1 class="title">ORBITAL VIEW</h1>
+                <p class="subtitle">Gaze upon the Blue Marble. Our home, suspended in the vast, silent theater of space.</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Mars -->
+        <section id="mars">
+            <div class="celestial-body planet-mars" data-anim="fade-in-scale"></div>
+            <div class="content-box" data-anim="fade-in">
+                <h1 class="title">THE RED PLANET</h1>
+                <p class="subtitle">Mars, the fourth planet from the Sun. A world of red dust and vast canyons.</p>
+            </div>
+        </section>
+
+        <!-- Section 4: Asteroid Field -->
+        <section id="asteroids">
+            <div class="asteroid asteroid-1" data-anim="asteroid-drift-1"></div>
+            <div class="asteroid asteroid-2" data-anim="asteroid-drift-2"></div>
+            <div class="asteroid asteroid-3" data-anim="asteroid-drift-3"></div>
+            <div class="asteroid asteroid-4" data-anim="asteroid-drift-4"></div>
+            <div class="asteroid asteroid-5" data-anim="asteroid-drift-5"></div>
+            <div class="content-box" data-anim="fade-in">
+                <h1 class="title">ASTEROID BELT</h1>
+                <p class="subtitle">Navigating the ancient debris of the early solar system.</p>
+            </div>
+        </section>
+
+        <!-- Section 5: Deep Space Nebula -->
+        <section id="nebula">
+            <div class="nebula-bg nebula-1" data-anim="nebula"></div>
+            <div class="nebula-bg nebula-2" data-anim="nebula"></div>
+            <div class="nebula-bg nebula-3" data-anim="nebula"></div>
+            <div class="content-box" data-anim="fade-in">
+                <h1 class="title">COSMIC NURSERY</h1>
+                <p class="subtitle">Entering a stellar nebula, the birthplace of giants.</p>
+            </div>
+        </section>
+
+        <!-- Footer Section -->
+        <section class="site-footer">
+            <div class="content-box">
+                <p>A YASHWANTH REDDY CREATION.</p>
+                <p>Crafted with passion and code.</p>
+            </div>
+        </section>
+    </main>
+    
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // --- Navigation Fix ---
+            // This code handles clicks on nav links to ensure smooth scrolling to sections.
+            const navLinks = document.querySelectorAll('.main-nav a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+
+            // --- Header Animation ---
+            ScrollTrigger.create({
+                start: 'top -80',
+                end: 99999,
+                toggleClass: {
+                    className: 'scrolled',
+                    targets: '#main-header'
+                }
+            });
+
+            // --- Rocket Launch Animation ---
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: '#launch',
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 1, // Smoothly syncs with scroll
+                    pin: '#rocket' // Pins the rocket while the section scrolls
+                }
+            })
+            .to('#rocket', { y: '-150vh', scale: 0.2, ease: 'power1.in' });
+
+            // --- Generic Fade-in animation for content boxes ---
+            gsap.utils.toArray('[data-anim="fade-in"]').forEach(el => {
+                gsap.from(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 80%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 0,
+                    y: 50,
+                    duration: 1
+                });
+            });
+            
+            // --- Generic Fade-in and scale animation ---
+             gsap.utils.toArray('[data-anim="fade-in-scale"]').forEach(el => {
+                gsap.from(el, {
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 80%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 0,
+                    scale: 0.5,
+                    duration: 1
+                });
+            });
+
+            // --- Orbit Section Animations ---
+            gsap.to('[data-anim="planet-earth"]', {
+                scrollTrigger: {
+                    trigger: '#orbit',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1
+                },
+                x: '50vw',
+                ease: 'none'
+            });
+
+            gsap.to('[data-anim="moon"]', {
+                scrollTrigger: {
+                    trigger: '#orbit',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1
+                },
+                x: '-50vw',
+                ease: 'none'
+            });
+
+            // --- Asteroid Animations ---
+            gsap.to('[data-anim="asteroid-drift-1"]', {
+                scrollTrigger: { trigger: '#asteroids', scrub: 2 },
+                x: '100vw', y: '10vh', rotation: 360, ease: 'none'
+            });
+            gsap.to('[data-anim="asteroid-drift-2"]', {
+                scrollTrigger: { trigger: '#asteroids', scrub: 3 },
+                x: '100vw', y: '-20vh', rotation: -360, ease: 'none'
+            });
+            gsap.to('[data-anim="asteroid-drift-3"]', {
+                scrollTrigger: { trigger: '#asteroids', scrub: 1.5 },
+                x: '100vw', y: '30vh', rotation: 720, ease: 'none'
+            });
+            gsap.to('[data-anim="asteroid-drift-4"]', {
+                scrollTrigger: { trigger: '#asteroids', scrub: 2.5 },
+                x: '-100vw', y: '-15vh', rotation: -500, ease: 'none'
+            });
+            gsap.to('[data-anim="asteroid-drift-5"]', {
+                scrollTrigger: { trigger: '#asteroids', scrub: 1 },
+                x: '-100vw', y: '25vh', rotation: 450, ease: 'none'
+            });
+
+            // --- Nebula Animation ---
+            gsap.to('[data-anim="nebula"]', {
+                scrollTrigger: {
+                    trigger: '#nebula',
+                    start: 'top 70%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 1,
+                scale: 1.2,
+                duration: 2,
+                stagger: 0.3,
+                ease: 'power2.inOut'
+            });
+
+        });
+    </script>
+
+</body>
+</html>
